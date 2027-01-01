@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from "react";
 import {Link, useParams} from "react-router-dom";
-import ColorThief from "colorthief";
+import {getPaletteSync} from "colorthief";
 import {Grid, Typography,} from "@mui/material";
 import axios from 'axios';
 import {formatDuration} from "../components/track"
@@ -23,9 +23,8 @@ const TrackPage = ({snackbar}) => {
                     image.src = response.data.album.images[0].url;
 
                     image.onload = () => {
-                        const colorThief = new ColorThief();
-                        const colorPalette = colorThief.getPalette(image, 3); // Ottieni una sfumatura di 3 colori
-                        setTrackColors(colorPalette.map(color => `rgb(${color[0]}, ${color[1]}, ${color[2]})`));
+                        const colorPalette = getPaletteSync(image, {colorCount: 3}) || []; // Ottieni una sfumatura di 3 colori
+                        setTrackColors(colorPalette.map(color => { const {r, g, b} = color.rgb(); return `rgb(${r}, ${g}, ${b})`; }));
                     };
                 }
             } catch (error) {
